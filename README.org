@@ -1,0 +1,11 @@
+#+TITLE:    jchampemont's Emacs configuration
+#+AUTHOR:   Jean Champémont
+#+KEYWORDS: emacs config
+#+OPTIONS:  toc: 4 h:4 ':t
+#+STARTUP:  showall
+
+* About this file
+This configuration is using [[http://orgmode.org/worg/org-contrib/babel/intro.html][org-babel]] to implement [[http://en.wikipedia.org/wiki/Literate_programming][Literate Programming]].
+
+(inspired by [[https://twitter.com/sachac][@sachac]]'s [[http://sach.ac/dotemacs][emacs configuration]].)
+
