@@ -1,0 +1,14 @@
+# Auto-save files
+auto-save-list/
+
+# Native compilation cache
+eln-cache/
+
+# straight.el repos and build cache
+straight/
+
+# No-littering cache and var files
+var/
+
+# org-babel output
+README.el

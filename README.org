@@ -9,3 +9,70 @@ This configuration is using [[http://orgmode.org/worg/org-contrib/babel/intro.ht
 
 (inspired by [[https://twitter.com/sachac][@sachac]]'s [[http://sach.ac/dotemacs][emacs configuration]].)
 
+* Preparation
+** Back-trace
+Show a back-trace when error happens while loading this file.
+
+#+begin_src emacs-lisp :tangle yes
+  (setq debug-on-error t)
+#+end_src
+** Server
+Start the emacs server if not already started.
+
+#+begin_src emacs-lisp :tangle yes
+  (require 'server)
+  (unless (server-running-p)
+    (server-start))
+  (add-hook 'server-switch-hook #'raise-frame)
+#+end_src
+
+** Reload
+Define a function to reload the configuration
+
+#+begin_src emacs-lisp :tangle yes
+(defun reload-emacs-configuration ()
+  (interactive)
+  (load-file "~/.emacs.d/init.el"))
+#+end_src
+
+* Package Manager
+** straight.el setup
+Bootstrap straight.el git-based package manager.
+
+#+begin_src emacs-lisp :tangle yes
+(defvar bootstrap-version)
+(let ((bootstrap-file
+       (expand-file-name
+        "straight/repos/straight.el/bootstrap.el"
+        (or (bound-and-true-p straight-base-dir)
+            user-emacs-directory)))
+      (bootstrap-version 7))
+  (unless (file-exists-p bootstrap-file)
+    (with-current-buffer
+        (url-retrieve-synchronously
+         "https://raw.githubusercontent.com/radian-software/straight.el/develop/install.el"
+         'silent 'inhibit-cookies)
+      (goto-char (point-max))
+      (eval-print-last-sexp)))
+  (load bootstrap-file nil 'nomessage))
+#+end_src
+** use-package
+Configure use-package to use straight as a package manager
+
+#+begin_src emacs-lisp :tangle yes
+(straight-use-package 'use-package)
+(setq straight-use-package-by-default t)
+#+end_src
+* Packages
+** Misc
+*** no-littering
+Keeps = .emacs.d= clean
+
+
+#+begin_src emacs-lisp :tangle yes
+  (use-package no-littering
+    :config
+    (require 'recentf)
+    (add-to-list 'recentf-exclude no-littering-var-directory)
+    (add-to-list 'recentf-exclude no-littering-etc-directory))
+#+end_src
