@@ -1,15 +1,27 @@
-;; Minimal load file for literate programming configuration
-(defvar root-dir
-  (file-name-directory (or (buffer-file-name)
-                           load-file-name))
-  "Root directory of Emacs configuration (usually ~/.emacs.d/.")
+;; Disable native package
+(setq package-enable-at-startup nil)
 
-(defvar core-file
-  (expand-file-name "README.org" root-dir)
-  "Main configuration file.")
+;; Bootstrap straight.el
+(defvar bootstrap-version)
+(let ((bootstrap-file
+       (expand-file-name "straight/repos/straight.el/bootstrap.el" user-emacs-directory))
+      (bootstrap-version 6))
+  (unless (file-exists-p bootstrap-file)
+    (with-current-buffer
+	(url-retrieve-synchronously
+	 "https://raw.githubusercontent.com/radian-software/straight.el/develop/install.el"
+	 'silent 'inhibit-cookies)
+      (goto-char (point-max))
+      (eval-print-last-sexp)))
+  (load bootstrap-file nil 'nomessage))
 
-(require 'org)
-(require 'ob-tangle)
+;; use-package via straight.el
+(straight-use-package 'use-package)
+(setq straight-use-package-by-default t)
 
-(org-babel-load-file core-file)
+;; Load Org
+(straight-use-package 'org)
+
+;; Load literate configuration
+(org-babel-load-file (expand-file-name "README.org" user-emacs-directory))
 
