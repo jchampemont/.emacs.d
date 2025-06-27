@@ -7,8 +7,6 @@
 * About this file
 This configuration is using [[http://orgmode.org/worg/org-contrib/babel/intro.html][org-babel]] to implement [[http://en.wikipedia.org/wiki/Literate_programming][Literate Programming]].
 
-(inspired by [[https://twitter.com/sachac][@sachac]]'s [[http://sach.ac/dotemacs][emacs configuration]].)
-
 * Preparation
 ** Back-trace
 Show a back-trace when error happens while loading this file.
@@ -30,16 +28,16 @@ Start the emacs server if not already started.
 Define a function to reload the configuration
 
 #+begin_src emacs-lisp :tangle yes
-(defun reload-emacs-configuration ()
-  (interactive)
-  (load-file "~/.emacs.d/init.el"))
+  (defun reload-emacs-configuration ()
+    (interactive)
+    (org-babel-tangle-file "~/.emacs.d/README.org")
+    (load-file "~/.emacs.d/README.el"))
 #+end_src
 
 * Packages
 ** Misc
 *** no-littering
 Keeps = .emacs.d= clean
-
 
 #+begin_src emacs-lisp :tangle yes
   (use-package no-littering
@@ -53,7 +51,6 @@ Displays available keybindings in popup.
 
 #+begin_src emacs-lisp :tangle yes
   (use-package which-key
-    :ensure t
     :config (which-key-mode))
 #+end_src
 ** Usability
@@ -67,13 +64,13 @@ Vertical completion UI
       ;; (vertico-count 20) ;; Show more candidates
       ;; (vertico-resize t) ;; Grow and shrink the Vertico minibuffer
       ;; (vertico-cycle t) ;; Enable cycling for `vertico-next/previous'
-      :init
+      :config
       (vertico-mode))
 
     
   ;; Persist history over Emacs restarts. Vertico sorts by history position.
   (use-package savehist
-    :init
+    :config
     (savehist-mode))
 
   ;; Emacs minibuffer configurations.
@@ -97,7 +94,6 @@ Autocompletion in any order + flex (fuzzy)
 
 #+begin_src emacs-lisp :tangle yes
   (use-package orderless
-    :ensure t
     :custom
     (completion-styles '(orderless flex))
     (completion-category-detaults nil)
@@ -115,10 +111,10 @@ Annotations on autocompletion
   :bind (:map minibuffer-local-map
          ("M-A" . marginalia-cycle))
 
-  ;; The :init section is always executed.
-  :init
+  ;; The :config section is always executed.
+  :config
 
-  ;; Marginalia must be activated in the :init section of use-package such that
+  ;; Marginalia must be activated in the :config section of use-package such that
   ;; the mode gets enabled right away. Note that this forces loading the
   ;; package.
   (marginalia-mode))
@@ -129,7 +125,6 @@ Search and navigation commands
 
 #+begin_src emacs-lisp :tangle yes
   (use-package consult
-  :ensure t
   :bind
   (("C-s" . consult-line)
    ("C-x b" . consult-buffer)))
@@ -139,7 +134,6 @@ Search and navigation commands
 Startup screen
 #+begin_src emacs-lisp :tangle yes
   (use-package dashboard
-  :ensure t
   :custom (dashboard-items '((recents  . 5)
                              (bookmarks . 3)
                              (projects . 5)
@@ -148,4 +142,127 @@ Startup screen
           (dashboard-startup-banner 'logo)
           (initial-buffer-choice (lambda () (get-buffer "*dashboard*")))
   :config (dashboard-setup-startup-hook))
+#+end_src
+
+*** Spell checking
+**** flyspell
+Disable the default flyspell keybindings.
+
+#+begin_src emacs-lisp :tangle yes
+  (setq flyspell-use-meta-tab nil
+        flyspell-auto-correct-binding (kbd ""))
+#+end_src
+
+For programming modes, enable =flyspell-prog-mode= for spell checking in
+comments and strings.
+
+#+begin_src emacs-lisp :tangle yes
+  (add-hook 'prog-mode-hook 'flyspell-prog-mode)
+#+end_src
+
+Enable =flyspell-mode= in =org-mode=:
+
+#+begin_src emacs-lisp :tangle yes
+  (add-hook 'org-mode-hook 'flyspell-mode)
+#+end_src
+
+**** flyspell-correct
+Correcting words using auto completion
+
+#+begin_src emacs-lisp :tangle yes
+    (use-package flyspell-correct
+      :after flyspell
+    :bind (:map flyspell-mode-map ("C-;" . flyspell-correct-wrapper)))
+#+end_src
+
+**** guess-language
+
+#+begin_src emacs-lisp :tangle yes
+  (use-package guess-language
+    :custom (guess-language-languages '(en fr))
+    :config (guess-language-mode 1))
+#+end_src
+** org mode
+*** Configure org
+Details of the settings:
++ =org-ellipsis= :: Character to use at the end of a collapsed heading when
+  there is content underneath (instead of ...).
+
++ =org-log-done= :: When marking a task as tome, logs the completion time.
+
++ =org-log-into-drawer= :: Log times and notes in a drawer.
+
++ =org-startup-indented= :: Activate =org-indent-mode= at buffer startup.
+
++ =org-archive-location= :: Archive items end up in the same file in the
+  =archive/= subdir prefixed with the current year.
+
++ =org-archive-mark-done= :: Mark the item as done when it is archived.
+
++ =org-agenda-files= :: File to use to fill up the agenda
+
++ =org-M-RET-may-split-line= :: When pressing =M-RET= do not split the text at
+  point, but add an item after the current one.
+
++ =org-cycle-separator-lines= :: Make collapsed trees more compact by showing no
+  empty lines in between.
+
++ =org-blank-before-new-entry= :: Whether or not to add a blank line before new
+  entries, depending on their types (heading or plain-list-item).
+
+#+begin_src emacs-lisp :tangle yes
+  (with-eval-after-load 'org
+    ;; Hooks
+    (add-hook 'org-mode-hook #'auto-fill-mode)
+    (add-hook 'org-mode-hook #'flyspell-mode)
+    (add-hook 'org-mode-hook (lambda () (setq fill-column 80)))
+    (add-hook 'org-mode-hook #'turn-on-auto-fill)
+    (add-hook 'org-mode-hook (lambda () (require 'org-tempo)))
+
+    ;; Key Bindings
+    (define-key global-map (kbd "C-c a") #'org-agenda)
+    (define-key global-map (kbd "C-c l") #'org-store-link)
+    (define-key org-mode-map (kbd "C-c C-l") #'org-insert-link)
+    (define-key org-mode-map (kbd "C-c C-SPC") #'org-insert-heading-after-current)
+
+    ;; Customizations
+    (setq org-ellipsis " ▾"
+          org-log-done 'time
+          org-log-into-drawer t
+          org-startup-indented t
+          org-archive-location (concat "archive/" (format-time-string "%Y" (current-time)) "_%s::")
+          org-archive-mark-done t
+          org-agenda-files '("~/org/tasks.org" "~/org/habits.org")
+          org-M-RET-may-split-line '((item . nil))
+          org-cycle-separator-lines 0
+          org-blank-before-new-entry '(('heading . nil) ('plain-list-item . auto)))
+)
+#+end_src
+*** Visual customization
+**** Bullets
+Use UTF-8 bullets instead of plain old stars.
+#+begin_src emacs-lisp :tangle yes
+  (use-package org-bullets)
+  (add-hook 'org-mode-hook (lambda () (org-bullets-mode 1)))
+#+end_src
+*** Capture templates
+Simple capture templates to begin with: journal and todos.
+#+begin_src emacs-lisp :tangle yes
+  (setq org-capture-templates '(
+    ("j" "Journal" entry
+      (file+olp+datetree "~/org/journal.org")
+      "* %?\n")
+    ("t" "Todo")
+    ("tt" "Todo" entry
+      (file+headline "~/org/tasks.org" "Inbox")
+      "* TODO %?")
+    ("tc" "Todo with Context" entry
+      (file+headline "~/org/tasks.org" "Inbox")
+      "* TODO %?\n %i\n %a")
+  ))
+#+end_src
+*** Reload org
+Finally let's reload org with all the customization.
+#+begin_src emacs-lisp :tangle yes
+  (org-reload)
 #+end_src
