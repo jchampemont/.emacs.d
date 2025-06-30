@@ -22,6 +22,14 @@
 (straight-use-package 'use-package)
 (setq straight-use-package-by-default t)
 
+
+;; Configure path
+(use-package exec-path-from-shell
+  :ensure t
+  :config
+  (setq exec-path-from-shell-variables '("PATH" "GNUPGHOME"))
+  (exec-path-from-shell-initialize))
+
 ;; Load Org
 (straight-use-package 'org)
 
