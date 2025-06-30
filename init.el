@@ -1,6 +1,9 @@
 ;; Disable native package
 (setq package-enable-at-startup nil)
 
+;; Ignore native compilation warnings
+(setq native-comp-async-report-warnings-errors nil)
+
 ;; Bootstrap straight.el
 (defvar bootstrap-version)
 (let ((bootstrap-file
