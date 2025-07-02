@@ -127,7 +127,8 @@ Search and navigation commands
   (use-package consult
   :bind
   (("C-s" . consult-line)
-   ("C-x b" . consult-buffer)))
+   ("C-x b" . consult-buffer))
+   ("C-c o" . consult-imenu))
 #+end_src
 
 *** Dashboard
@@ -265,4 +266,90 @@ Simple capture templates to begin with: journal and todos.
 Finally let's reload org with all the customization.
 #+begin_src emacs-lisp :tangle yes
   (org-reload)
+#+end_src
+** Programming
+*** projectile
+Project interaction library
+
+#+begin_src emacs-lisp :tangle yes
+  (use-package projectile
+    :bind (:map projectile-mode-map
+                ("C-c p" . projectile-command-map))
+    :custom ((projectile-enable-caching t)
+             (projectile-completion-system 'default)
+             (projectile-enable-idle-timer nil)
+             (projectile-mode-line-prefix ""))
+    :config (projectile-mode +1)
+  	   (when (file-directory-p "~/git")
+  	     (setq projectile-project-search-path '("~/git"))))
+#+end_src
+*** Corfu
+Corfu enhances in-buffer completion with a small completion popup.
+
+#+begin_src emacs-lisp :tangle yes
+  (use-package corfu
+    :config (global-corfu-mode)
+    :custom
+      (corfu-auto t)
+      (corfu-auto-delay 1)
+      (corfu-auto-prefix 3))
+#+end_src
+*** Corfu-terminal
+Make Corfu works in terminal.
+
+#+begin_src emacs-lisp :tangle yes 
+  (use-package corfu-terminal
+    :config (unless (display-graphic-p)
+  	    (corfu-terminal-mode +1)))
+#+end_src
+*** magit
+Git front-end
+
+#+begin_src emacs-lisp :tangle yes
+  (use-package magit
+    :bind (:map global-map
+              ("C-x g" . magit-status)
+              ("C-x M-g" . magit-file-dispatch)
+  	    ("C-c M-g" . magit-dispatch))
+    :hook (git-commit-mode . flyspell-mode))
+#+end_src
+*** diff-hl
+Show the git status in the fringe.
+
+#+begin_src emacs-lisp :tangle yes 
+  (use-package diff-hl
+    :hook (magit-post-refresh . diff-hl-magit-post-refresh)
+    :config (global-diff-hl-mode 1)
+            (diff-hl-flydiff-mode 1))
+#+end_src
+*** git link
+Get the GitHub/Bitbucket/GitLab/... URL for the current buffer location
+
+#+begin_src emacs-lisp :tangle yes
+  (use-package git-link
+    :custom (git-link-use-commit nil)
+            (git-link-open-in-browser t))
+#+end_src
+*** highlight-indent-guides
+Visually show the indentation levels
+
+#+begin_src emacs-lisp :tangle yes
+  (use-package highlight-indent-guides
+    :hook (prog-mode . highlight-indent-guides-mode)
+    :custom (highlight-indent-guides-method 'character)
+            (highlight-indent-guides-responsive 'top))
+#+end_src
+*** editorconfig
+Support =.editorconfig= files
+
+#+begin_src emacs-lisp :tangle yes
+  (use-package editorconfig
+    :config (editorconfig-mode 1))
+#+end_src
+*** syntactic close
+Close any syntactic element automatically (=)]}= etc.)
+
+#+begin_src emacs-lisp :tangle yes
+  (use-package syntactic-close
+    :bind (("C-]" . syntactic-close)))
 #+end_src
